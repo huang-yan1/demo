@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="tooltip-container" style="margin-top: 200px;">
+        鼠标悬停此处
+        <div class="tooltip-content">这是一个悬浮框！</div>
+      </div>
+
+      <style>
+        .tooltip-container {
+          position: relative;
+          display: inline-block;
+          cursor: pointer;
+        }
+        
+        .tooltip-content {
+          position: absolute;
+          bottom: 125%; /* 悬浮框位于元素上方 */
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 8px 12px;
+          background-color: #333;
+          color: white;
+          border-radius: 4px;
+          opacity: 0; /* 默认隐藏 */
+          visibility: hidden;
+          transition: opacity 0.3s, visibility 0.3s;
+          white-space: nowrap; /* 防止文本换行 */
+          z-index: 1;
+        }
+        
+        /* 悬浮框箭头 */
+        .tooltip-content::after {
+          content: "";
+          position: absolute;
+          top: 100%;
+          left: 50%;
+          margin-left: -5px;
+          border-width: 5px;
+          border-style: solid;
+          border-color: #333 transparent transparent transparent;
+        }
+        
+        .tooltip-container:hover .tooltip-content {
+          opacity: 1;
+          visibility: visible;
+        }
+        </style>
+</body>
+</html>

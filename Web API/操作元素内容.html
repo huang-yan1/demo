@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    .nav{
+        width: 100px;
+        height: 100px;
+    }
+    .active{
+        color: green;
+        background-color: pink;
+    }
+</style>
+<body>
+    <!-- <div class="box">我是文字内容</div> -->
+
+    <!-- <input type="text" value="电脑"> -->
+
+    <div data-id="1">1</div>
+    <div data-id="2">2</div>
+    <div data-id="3">3</div>
+    <div data-id="4">4</div>
+    <div data-id="5">5</div>
+
+    <script>
+        //1.获取元素
+        // const box = document.querySelector('.box')
+        // //2.修改文字内容
+        // box.innerText = "<strong>我是一个盒子</strong>" //不解析标签
+        // box.innerHTML = "<strong>我是一个盒子</strong>" //解析标签
+
+        // //3.修改样式
+        // //style
+        // box.style.color = 'red'
+        // //class
+        // box.className = 'nav'
+        // //classList
+        // //add追加类
+        // box.classList.add('active')
+        // //remove删除类
+        // box.classList.remove('active')
+        // //切换类 toggle()  有就删，没有就加上
+        // box.classList.toggle('active')
+
+        //4.操作表单元素属性
+        // const uname = document.querySelector('input')
+        // uname.value = '我要买电脑'
+        // uname.type = 'password'
+
+        //5.自定义属性 data-
+        const one = document.querySelector('div')
+        console.log(one.dataset);
+    </script>
+</body>
+</html>

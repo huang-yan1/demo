@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+    <script>
+
+        //字符类
+        //[abc] 只选1个
+        console.log(/^[abc]$/.test('a')); //true
+        console.log(/^[abc]$/.test('b')); //true
+        console.log(/^[abc]$/.test('c')); //true
+        console.log(/^[abc]$/.test('ab')); //false
+        
+        console.log('------------------------------------');
+        //[a-z] 只选1个
+        console.log(/^[a-z]$/.test('p')); //true
+        console.log(/^[A-Z]$/.test('p')); //false
+        console.log(/^[0-9]$/.test(2)); //true
+        console.log(/^[a-zA-Z0-9]$/.test(2)); //true
+        console.log(/^[a-zA-Z0-9]$/.test('p')); //true
+        console.log(/^[a-zA-Z0-9]$/.test('P')); //true
+        //[]里加^表示取反
+        console.log(/^[^a-zA-Z0-9]$/.test('P')); //false
+
+        // .表示取到除了换行符外的所有字符
+
+        //预定义
+        // \d  相当于 [0-9]
+        // \D  相当于 [^0-9]
+        // \w  相当于 [A-Za-z0-9—_]
+        // \W  相当于 [^A-Za-z0-9_]
+        // \s  相当于 [\t\r\n\v\f]
+        // \S  匹配非空格的字符 相当于 [^\t\r\n\v\f]
+    </script>
+
+</body>
+</html>

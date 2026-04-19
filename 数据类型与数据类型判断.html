@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .box{
+            width: 50px;
+            height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <script>
+
+        let num1 = prompt("请输入第一个数")
+        let num2 = prompt("请输入第二个数")
+
+        alert(parseInt(num1) + parseInt(num2))
+
+        let age = 18
+        let str = "yan"
+        let flag = true
+        let name
+        let num = null
+        let undi = undefined + 1
+        document.write(`<div> ${typeof age} </div>`)
+        document.write(`<div> ${typeof str} </div>`)
+        document.write(`<div> ${typeof flag} </div>`)
+        document.write(`<div> ${typeof name} </div>`)
+        document.write(`<div> ${typeof num} </div>`)
+        document.write(`<div> ${undi} </div>`)
+        document.write(`<div> ${typeof undi} </div>`)
+
+
+        //类型转换（显示/隐式）
+
+        //隐式转换
+        console.log("asdasda" + 12) //转换为String
+        console.log(+"12345") //转换为Number
+
+        //显示转化
+        let uname = "123456"
+        console.log(Number(uname))
+        console.log(Number("sadad"))
+        console.log(parseInt('12px'))
+        console.log(parseInt('12.94px'))
+        console.log(parseFloat('12.94px'))
+
+    </script>
+</body>
+</html>

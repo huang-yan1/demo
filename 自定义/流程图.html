@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP流程图框架</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981',
+                        accent: '#8b5cf6',
+                        neutral: '#64748b',
+                        "neutral-light": '#f1f5f9',
+                        "neutral-dark": '#1e293b'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .node {
+                @apply rounded-lg p-4 shadow-md transition-all duration-300 cursor-pointer;
+            }
+            .node:hover {
+                @apply transform scale-105 shadow-lg;
+            }
+            .node-start {
+                @apply bg-green-100 border-l-4 border-green-500;
+            }
+            .node-process {
+                @apply bg-blue-100 border-l-4 border-blue-500;
+            }
+            .node-decision {
+                @apply bg-purple-100 border-l-4 border-purple-500;
+            }
+            .node-end {
+                @apply bg-red-100 border-l-4 border-red-500;
+            }
+            .connector {
+                @apply stroke-gray-400 stroke-2;
+            }
+            .connector-arrow {
+                @apply fill-gray-400;
+            }
+            .connector:hover, .connector-arrow:hover {
+                @apply stroke-primary fill-primary;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-primary flex items-center">
+                <i class="fa fa-sitemap mr-2"></i>PHP流程图框架
+            </h1>
+            <div class="flex space-x-3">
+                <button class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-all flex items-center">
+                    <i class="fa fa-save mr-2"></i>保存
+                </button>
+                <button class="bg-neutral hover:bg-neutral/90 text-white px-4 py-2 rounded-lg transition-all flex items-center">
+                    <i class="fa fa-share-alt mr-2"></i>导出
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 container mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
+        <!-- 左侧面板：节点库 -->
+        <div class="w-full md:w-64 shrink-0 bg-white rounded-xl shadow-sm p-4">
+            <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-200">节点库</h2>
+            <div class="space-y-3">
+                <div class="node node-start flex items-center" draggable="true">
+                    <i class="fa fa-play-circle mr-2 text-green-500"></i>
+                    <span>开始</span>
+                </div>
+                <div class="node node-process flex items-center" draggable="true">
+                    <i class="fa fa-cogs mr-2 text-blue-500"></i>
+                    <span>处理</span>
+                </div>
+                <div class="node node-decision flex items-center" draggable="true">
+                    <i class="fa fa-question-circle mr-2 text-purple-500"></i>
+                    <span>判断</span>
+                </div>
+                <div class="node node-end flex items-center" draggable="true">
+                    <i class="fa fa-stop-circle mr-2 text-red-500"></i>
+                    <span>结束</span>
+                </div>
+            </div>
+
+            <h2 class="text-lg font-semibold mt-6 mb-4 pb-2 border-b border-gray-200">PHP函数</h2>
+            <div class="space-y-3">
+                <div class="node node-process flex items-center" draggable="true">
+                    <i class="fa fa-database mr-2 text-blue-500"></i>
+                    <span>数据库查询</span>
+                </div>
+                <div class="node node-process flex items-center" draggable="true">
+                    <i class="fa fa-file-text-o mr-2 text-blue-500"></i>
+                    <span>文件操作</span>
+                </div>
+                <div class="node node-process flex items-center" draggable="true">
+                    <i class="fa fa-envelope-o mr-2 text-blue-500"></i>
+                    <span>发送邮件</span>
+                </div>
+                <div class="node node-decision flex items-center" draggable="true">
+                    <i class="fa fa-user-o mr-2 text-purple-500"></i>
+                    <span>用户验证</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间：流程图编辑区 -->
+        <div class="flex-1 bg-white rounded-xl shadow-sm p-4 relative overflow-hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">流程图编辑区</h2>
+                <div class="flex space-x-2">
+                    <button class="bg-neutral-light hover:bg-neutral-light/80 p-2 rounded-lg transition-all">
+                        <i class="fa fa-undo"></i>
+                    </button>
+                    <button class="bg-neutral-light hover:bg-neutral-light/80 p-2 rounded-lg transition-all">
+                        <i class="fa fa-repeat"></i>
+                    </button>
+                    <button class="bg-neutral-light hover:bg-neutral-light/80 p-2 rounded-lg transition-all">
+                        <i class="fa fa-search-plus"></i>
+                    </button>
+                    <button class="bg-neutral-light hover:bg-neutral-light/80 p-2 rounded-lg transition-all">
+                        <i class="fa fa-search-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 流程图容器 -->
+            <div class="w-full h-[calc(100%-40px)] bg-gray-50 rounded-lg overflow-auto" id="flowchart-container">
+                <svg class="w-full h-full" id="flowchart-svg">
+                    <!-- 连接线将通过JavaScript动态生成 -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" class="connector-arrow"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 右侧面板：属性编辑 -->
+        <div class="w-full md:w-72 shrink-0 bg-white rounded-xl shadow-sm p-4 hidden md:block">
+            <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-200">属性编辑</h2>
+            <div id="property-panel" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">节点类型</label>
+                    <select class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                        <option>开始</option>
+                        <option selected>处理</option>
+                        <option>判断</option>
+                        <option>结束</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">节点标签</label>
+                    <input type="text" value="初始化变量" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">PHP代码</label>
+                    <textarea rows="5" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+$conn = mysqli_connect("localhost", "username", "password", "database");
+if (!$conn) {
+    die("Connection failed: " . mysqli_connect_error());
+}
+                    </textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">样式</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">背景颜色</label>
+                            <input type="color" value="#e0f2fe" class="w-full h-8 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">边框颜色</label>
+                            <input type="color" value="#3b82f6" class="w-full h-8 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pt-2">
+                    <button class="w-full bg-primary hover:bg-primary/90 text-white p-2 rounded-lg transition-all flex items-center justify-center">
+                        <i class="fa fa-code mr-2"></i>生成PHP代码
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-4">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>PHP流程图框架 &copy; 2025 | 使用 HTML, Tailwind CSS 和 JavaScript 构建</p>
+        </div>
+    </footer>
+
+    <script>
+        // 流程图编辑区
+        const svg = document.getElementById('flowchart-svg');
+        const container = document.getElementById('flowchart-container');
+        
+        // 节点库中的节点
+        const nodes = document.querySelectorAll('.node');
+        
+        // 当前选中的节点
+        let selectedNode = null;
+        
+        // 节点数据
+        let nodeData = [];
+        
+        // 连接线数据
+        let connectorData = [];
+        
+        // 初始化示例节点
+        initExampleNodes();
+        
+        // 为节点库中的节点添加拖拽事件
+        nodes.forEach(node => {
+            node.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', node.querySelector('span').textContent);
+                e.dataTransfer.setData('node-type', node.classList.contains('node-start') ? 'start' : 
+                                      node.classList.contains('node-process') ? 'process' : 
+                                      node.classList.contains('node-decision') ? 'decision' : 'end');
+            });
+        });
+        
+        // 为流程图容器添加拖放事件
+        svg.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+        
+        svg.addEventListener('drop', (e) => {
+            e.preventDefault();
+            
+            // 获取鼠标在SVG中的坐标
+            const point = svg.createSVGPoint();
+            point.x = e.clientX;
+            point.y = e.clientY;
+            const ctm = svg.getScreenCTM().inverse();
+            const svgPoint = point.matrixTransform(ctm);
+            
+            // 获取节点类型和标签
+            const label = e.dataTransfer.getData('text/plain');
+            const type = e.dataTransfer.getData('node-type');
+            
+            // 创建新节点
+            createNode(svgPoint.x, svgPoint.y, label, type);
+        });
+        
+        // 创建节点
+        function createNode(x, y, label, type) {
+            // 计算节点的ID
+            const id = 'node-' + Date.now();
+            
+            // 根据节点类型设置样式类
+            let nodeClass = 'node-process';
+            let iconClass = 'fa-cogs text-blue-500';
+            let bgColor = '#e0f2fe';
+            let borderColor = '#3b82f6';
+            
+            if (type === 'start') {
+                nodeClass = 'node-start';
+                iconClass = 'fa-play-circle text-green-500';
+                bgColor = '#dcfce7';
+                borderColor = '#10b981';
+            } else if (type === 'decision') {
+                nodeClass = 'node-decision';
+                iconClass = 'fa-question-circle text-purple-500';
+                bgColor = '#ede9fe';
+                borderColor = '#8b5cf6';
+            } else if (type === 'end') {
+                nodeClass = 'node-end';
+                iconClass = 'fa-stop-circle text-red-500';
+                bgColor = '#fee2e2';
+                borderColor = '#ef4444';
+            }
+            
+            // 创建节点元素
+            const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            node.setAttribute('id', id);
+            node.setAttribute('class', 'node-element');
+            node.setAttribute('transform', `translate(${x}, ${y})`);
+            
+            // 节点矩形
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('width', '150');
+            rect.setAttribute('height', '60');
+            rect.setAttribute('rx', '8');
+            rect.setAttribute('ry', '8');
+            rect.setAttribute('fill', bgColor);
+            rect.setAttribute('stroke', borderColor);
+            rect.setAttribute('stroke-width', '2');
+            rect.setAttribute('class', 'node-rect');
+            
+            // 节点图标
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            icon.setAttribute('x', '15');
+            icon.setAttribute('y', '35');
+            icon.setAttribute('font-size', '20');
+            icon.setAttribute('fill', '#64748b');
+            icon.setAttribute('class', 'fa');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = `\uf013`; // 默认图标
+            
+            // 根据节点类型设置图标
+            if (type === 'start') icon.textContent = `\uf04b`;
+            else if (type === 'decision') icon.textContent = `\uf059`;
+            else if (type === 'end') icon.textContent = `\uf04d`;
+            
+            // 节点文本
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', '45');
+            text.setAttribute('y', '35');
+            text.setAttribute('font-size', '14');
+            text.setAttribute('fill', '#1e293b');
+            text.setAttribute('text-anchor', 'start');
+            text.setAttribute('dominant-baseline', 'middle');
+            text.textContent = label;
+            
+            // 连接点 - 上
+            const topConnector = createConnectorPoint('top');
+            
+            // 连接点 - 右
+            const rightConnector = createConnectorPoint('right');
+            
+            // 连接点 - 下
+            const bottomConnector = createConnectorPoint('bottom');
+            
+            // 连接点 - 左
+            const leftConnector = createConnectorPoint('left');
+            
+            // 将各元素添加到节点组
+            node.appendChild(rect);
+            node.appendChild(icon);
+            node.appendChild(text);
+            node.appendChild(topConnector);
+            node.appendChild(rightConnector);
+            node.appendChild(bottomConnector);
+            node.appendChild(leftConnector);
+            
+            // 添加节点到SVG
+            svg.appendChild(node);
+            
+            // 添加节点数据
+            nodeData.push({
+                id,
+                x,
+                y,
+                label,
+                type,
+                bgColor,
+                borderColor,
+                width: 150,
+                height: 60
+            });
+            
+            // 为节点添加事件
+            setupNodeEvents(node);
+            
+            return node;
+        }
+        
+        // 创建连接点
+        function createConnectorPoint(position) {
+            const connector = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            connector.setAttribute('r', '6');
+            connector.setAttribute('fill', '#cbd5e1');
+            connector.setAttribute('stroke', '#94a3b8');
+            connector.setAttribute('stroke-width', '1');
+            connector.setAttribute('class', 'connector-point');
+            connector.setAttribute('data-position', position);
+            
+            // 设置连接点位置
+            if (position === 'top') {
+                connector.setAttribute('cx', '75');
+                connector.setAttribute('cy', '0');
+            } else if (position === 'right') {
+                connector.setAttribute('cx', '150');
+                connector.setAttribute('cy', '30');
+            } else if (position === 'bottom') {
+                connector.setAttribute('cx', '75');
+                connector.setAttribute('cy', '60');
+            } else if (position === 'left') {
+                connector.setAttribute('cx', '0');
+                connector.setAttribute('cy', '30');
+            }
+            
+            return connector;
+        }
+        
+        // 设置节点事件
+        function setupNodeEvents(node) {
+            // 节点点击事件
+            node.addEventListener('click', (e) => {
+                // 阻止事件冒泡
+                e.stopPropagation();
+                
+                // 移除之前选中节点的高亮
+                if (selectedNode) {
+                    selectedNode.querySelector('.node-rect').setAttribute('stroke-width', '2');
+                }
+                
+                // 设置当前节点为选中状态
+                selectedNode = node;
+                node.querySelector('.node-rect').setAttribute('stroke-width', '4');
+                
+                // 更新属性面板
+                updatePropertyPanel(node.id);
+            });
+            
+            // 节点拖拽
+            let isDragging = false;
+            let offset = { x: 0, y: 0 };
+            
+            node.addEventListener('mousedown', (e) => {
+                // 只允许拖拽节点主体，不拖拽连接点
+                if (e.target.classList.contains('connector-point')) return;
+                
+                isDragging = true;
+                
+                // 计算鼠标与节点的偏移量
+                const transform = node.getAttribute('transform');
+                const match = transform.match(/translate\((\d+),\s*(\d+)\)/);
+                const currentX = parseFloat(match[1]);
+                const currentY = parseFloat(match[2]);
+                
+                offset.x = e.clientX - currentX;
+                offset.y = e.clientY - currentY;
+                
+                // 提高节点层级
+                svg.appendChild(node);
+                
+                // 阻止事件冒泡
+                e.stopPropagation();
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                
+                // 计算新位置
+                const x = e.clientX - offset.x;
+                const y = e.clientY - offset.y;
+                
+                // 更新节点位置
+                node.setAttribute('transform', `translate(${x}, ${y})`);
+                
+                // 更新节点数据
+                const nodeId = node.id;
+                const nodeIndex = nodeData.findIndex(n => n.id === nodeId);
+                if (nodeIndex !== -1) {
+                    nodeData[nodeIndex].x = x;
+                    nodeData[nodeIndex].y = y;
+                }
+                
+                // 更新连接线
+                updateConnectorsForNode(nodeId);
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+        }
+        
+        // 更新节点的连接线
+        function updateConnectorsForNode(nodeId) {
+            // 查找所有连接到该节点的连接线
+            connectorData.forEach(connector => {
+                if (connector.from === nodeId || connector.to === nodeId) {
+                    updateConnectorPath(connector.id);
+                }
+            });
+        }
+        
+        // 更新连接线路径
+        function updateConnectorPath(connectorId) {
+            const connector = document.getElementById(connectorId);
+            if (!connector) return;
+            
+            // 查找连接线数据
+            const connectorIndex = connectorData.findIndex(c => c.id === connectorId);
+            if (connectorIndex === -1) return;
+            
+            const { from, fromPosition, to, toPosition } = connectorData[connectorIndex];
+            
+            // 查找源节点和目标节点
+            const fromNode = document.getElementById(from);
+            const toNode = document.getElementById(to);
+            
+            if (!fromNode || !toNode) return;
+            
+            // 获取节点位置
+            const fromTransform = fromNode.getAttribute('transform');
+            const fromMatch = fromTransform.match(/translate\((\d+),\s*(\d+)\)/);
+            const fromX = parseFloat(fromMatch[1]);
+            const fromY = parseFloat(fromMatch[2]);
+            
+            const toTransform = toNode.getAttribute('transform');
+            const toMatch = toTransform.match(/translate\((\d+),\s*(\d+)\)/);
+            const toX = parseFloat(toMatch[1]);
+            const toY = parseFloat(toMatch[2]);
+            
+            // 计算连接点的绝对位置
+            let fromConnectorX, fromConnectorY, toConnectorX, toConnectorY;
+            
+            // 源节点连接点位置
+            if (fromPosition === 'top') {
+                fromConnectorX = fromX + 75;
+                fromConnectorY = fromY;
+            } else if (fromPosition === 'right') {
+                fromConnectorX = fromX + 150;
+                fromConnectorY = fromY + 30;
+            } else if (fromPosition === 'bottom') {
+                fromConnectorX = fromX + 75;
+                fromConnectorY = fromY + 60;
+            } else if (fromPosition === 'left') {
+                fromConnectorX = fromX;
+                fromConnectorY = fromY + 30;
+            }
+            
+            // 目标节点连接点位置
+            if (toPosition === 'top') {
+                toConnectorX = toX + 75;
+                toConnectorY = toY;
+            } else if (toPosition === 'right') {
+                toConnectorX = toX + 150;
+                toConnectorY = toY + 30;
+            } else if (toPosition === 'bottom') {
+                toConnectorX = toX + 75;
+                toConnectorY = toY + 60;
+            } else if (toPosition === 'left') {
+                toConnectorX = toX;
+                toConnectorY = toY + 30;
+            }
+            
+            // 计算贝塞尔曲线控制点
+            const controlPoint1X = fromConnectorX + (toConnectorX - fromConnectorX) / 3;
+            const controlPoint1Y = fromConnectorY;
+            
+            const controlPoint2X = fromConnectorX + 2 * (toConnectorX - fromConnectorX) / 3;
+            const controlPoint2Y = toConnectorY;
+            
+            // 更新路径
+            const path = `M ${fromConnectorX},${fromConnectorY} C ${controlPoint1X},${controlPoint1Y} ${controlPoint2X},${controlPoint2Y} ${toConnectorX},${toConnectorY}`;
+            connector.setAttribute('d', path);
+        }
+        
+        // 更新属性面板
+        function updatePropertyPanel(nodeId) {
+            // 查找节点数据
+            const nodeIndex = nodeData.findIndex(n => n.id === nodeId);
+            if (nodeIndex === -1) return;
+            
+            const node = nodeData[nodeIndex];
+            
+            // 这里可以更新属性面板的内容
+            console.log(`更新属性面板: ${node.label}`);
+            // 实际应用中，这里会更新右侧面板中的表单值
+        }
+        
+        // 初始化示例节点
+        function initExampleNodes() {
+            // 创建示例节点
+            const startNode = createNode(100, 100, '开始', 'start');
+            const processNode1 = createNode(300, 100, '初始化', 'process');
+            const decisionNode = createNode(500, 100, '条件判断', 'decision');
+            const processNode2 = createNode(500, 250, '处理分支1', 'process');
+            const processNode3 = createNode(500, 400, '处理分支2', 'process');
+            const endNode = createNode(700, 250, '结束', 'end');
+            
+            // 创建连接线
+            createConnector(startNode.id, 'right', processNode1.id, 'left');
+            createConnector(processNode1.id, 'right', decisionNode.id, 'left');
+            createConnector(decisionNode.id, 'bottom', processNode2.id, 'top', '是');
+            createConnector(decisionNode.id, 'bottom', processNode3.id, 'top', '否');
+            createConnector(processNode2.id, 'right', endNode.id, 'left');
+            createConnector(processNode3.id, 'right', endNode.id, 'left');
+        }
+        
+        // 创建连接线
+        function createConnector(fromNodeId, fromPosition, toNodeId, toPosition, label = '') {
+            const id = 'connector-' + Date.now();
+            
+            // 创建路径元素
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('id', id);
+            path.setAttribute('class', 'connector');
+            path.setAttribute('marker-end', 'url(#arrowhead)');
+            
+            // 添加到SVG
+            svg.appendChild(path);
+            
+            // 添加连接线数据
+            connectorData.push({
+                id,
+                from: fromNodeId,
+                fromPosition,
+                to: toNodeId,
+                toPosition,
+                label
+            });
+            
+            // 更新路径
+            updateConnectorPath(id);
+            
+            return path;
+        }
+        
+        // 初始化连接功能
+        function initConnectionMode() {
+            let isConnecting = false;
+            let sourceNodeId = null;
+            let sourcePosition = null;
+            
+            // 为所有连接点添加点击事件
+            svg.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('connector-point')) return;
+                
+                const connectorPoint = e.target;
+                const node = connectorPoint.parentNode;
+                const nodeId = node.id;
+                const position = connectorPoint.getAttribute('data-position');
+                
+                if (!isConnecting) {
+                    // 开始连接
+                    isConnecting = true;
+                    sourceNodeId = nodeId;
+                    sourcePosition = position;
+                    
+                    // 高亮显示连接点
+                    connectorPoint.setAttribute('fill', '#3b82f6');
+                } else {
+                    // 结束连接
+                    if (sourceNodeId !== nodeId) {
+                        // 创建连接线
+                        createConnector(sourceNodeId, sourcePosition, nodeId, position);
+                    }
+                    
+                    // 重置连接状态
+                    resetConnectionState();
+                }
+                
+                // 阻止事件冒泡到节点
+                e.stopPropagation();
+            });
+            
+            // 点击空白处取消连接
+            svg.addEventListener('click', (e) => {
+                if (e.target === svg) {
+                    resetConnectionState();
+                }
+            });
+            
+            function resetConnectionState() {
+                isConnecting = false;
+                sourceNodeId = null;
+                sourcePosition = null;
+                
+                // 重置所有连接点的样式
+                document.querySelectorAll('.connector-point').forEach(point => {
+                    point.setAttribute('fill', '#cbd5e1');
+                });
+            }
+        }
+        
+        // 初始化连接模式
+        initConnectionMode();
+    </script>
+</body>
+</html>

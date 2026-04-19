@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络安全防护态势感知大屏 - ECharts</title>
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        * {margin: 0;padding: 0;box-sizing: border-box;}
+        body {background: #000c2a; color: #fff; font-family: "Microsoft Yahei";}
+        /* 大屏主容器-网格布局，按需调整行列数 */
+        .safe-screen {width: 100vw;height: 100vh; padding: 15px; display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .screen-item {border: 1px solid #0099cc; border-radius: 8px; background: rgba(0,20,60,0.6); padding: 10px; position: relative;}
+        .screen-item h3 {text-align: center; font-size: 16px; color: #00ffff; padding: 5px 0; margin-bottom: 10px; border-bottom: 1px solid #006699;}
+        .chart-box {width: 100%; height: calc(100% - 40px);}
+        /* 标题渐变效果 */
+        .title-gradient {background: linear-gradient(to right, #00ccff, #00ffff); -webkit-background-clip: text; color: transparent;}
+    </style>
+</head>
+<body>
+    <div class="safe-screen">
+        <!-- 左上：安全风险等级仪表盘 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">安全风险等级</h3>
+            <div class="chart-box" id="riskGauge"></div>
+        </div>
+        <!-- 中上：实时攻击态势趋势图 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">近24小时攻击态势趋势</h3>
+            <div class="chart-box" id="attackTrend"></div>
+        </div>
+        <!-- 右上：防护区域占比 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">防护区域安全占比</h3>
+            <div class="chart-box" id="safePie"></div>
+        </div>
+        <!-- 左中：TOP攻击类型排行 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">TOP攻击类型排行</h3>
+            <div class="chart-box" id="attackRank"></div>
+        </div>
+        <!-- 正中：核心-实时IP攻击地图(中国) -->
+        <div class="screen-item">
+            <h3 class="title-gradient">全国实时攻击源分布</h3>
+            <div class="chart-box" id="attackMap"></div>
+        </div>
+        <!-- 右中：在线设备安全状态 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">在线设备安全状态</h3>
+            <div class="chart-box" id="deviceStatus"></div>
+        </div>
+        <!-- 左下：拦截攻击数据统计 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">今日防护数据总览</h3>
+            <div class="chart-box" id="defenseCount"></div>
+        </div>
+        <!-- 中下：端口防护状态 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">核心端口防护状态</h3>
+            <div class="chart-box" id="portStatus"></div>
+        </div>
+        <!-- 右下：威胁IP黑名单 -->
+        <div class="screen-item">
+            <h3 class="title-gradient">高危威胁IP排行</h3>
+            <div class="chart-box" id="blackIpRank"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化所有图表
+        initAllCharts();
+        function initAllCharts() {
+            // ========== 1. 安全风险等级仪表盘 (核心指标) ==========
+            let riskGauge = echarts.init(document.getElementById('riskGauge'));
+            riskGauge.setOption({
+                tooltip: {formatter: '{a} <br/>{b} : {c}%'},
+                series: [{
+                    name: '风险等级',type: 'gauge',radius: '90%',
+                    axisLine: {lineStyle: {width: 20,
+                        color: [[0.2, '#00ff99'],[0.6, '#ffff00'],[1, '#ff3333']]
+                    }},
+                    pointer: {itemStyle: {color: '#00ffff'}},
+                    axisTick: {distance: -20, length: 8, lineStyle: {color: '#fff'}},
+                    splitLine: {distance: -25, length: 15, lineStyle: {color: '#00ccff'}},
+                    axisLabel: {color: '#fff', fontSize: 12},
+                    title: {offsetCenter: [0, '80%'], color: '#00ffff'},
+                    detail: {valueAnimation: true, fontSize: 18, color: '#fff', offsetCenter: [0, '60%'],
+                        formatter: '{value}%\n安全等级'
+                    },
+                    data: [{value: 23, name: '当前风险'}] // 风险值：越低越安全，0-30低风险，30-60中风险，60+高风险
+                }]
+            });
+
+            // ========== 2. 近24小时攻击态势趋势图 ==========
+            let attackTrend = echarts.init(document.getElementById('attackTrend'));
+            attackTrend.setOption({
+                grid: {left: '3%', right: '3%', bottom: '3%', containLabel: true},
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                xAxis: [{type: 'category', data: ['0时','3时','6时','9时','12时','15时','18时','21时'],
+                    axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                yAxis: [{type: 'value', axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'},
+                    splitLine: {lineStyle: {color: 'rgba(0,100,150,0.3)'}}}],
+                series: [{
+                    name: '攻击次数',type: 'line',smooth: true, symbol: 'circle', symbolSize: 6,
+                    lineStyle: {width: 3, color: new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#00ccff'},{offset:1,color:'#00ffff'}])},
+                    itemStyle: {color: '#00ffff'}, areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(0,200,255,0.3)'},{offset:1,color:'rgba(0,0,0,0)'}])
+                    },
+                    data: [236, 189, 156, 203, 356, 421, 389, 298]
+                }]
+            });
+
+            // ========== 3. 防护区域安全占比饼图 ==========
+            let safePie = echarts.init(document.getElementById('safePie'));
+            safePie.setOption({
+                tooltip: {trigger: 'item', formatter: '{a} <br/>{b}: {c} ({d}%)'},
+                legend: {orient: 'vertical', bottom: 0, left: 'center', textStyle: {color: '#00ffff'}},
+                series: [{name: '防护状态', type: 'pie', radius: ['40%', '70%'], center: ['50%', '40%'],
+                    color: ['#00ff99','#ff9900','#ff3333'],
+                    label: {color: '#fff'},
+                    data: [
+                        {value: 85, name: '安全区域'},
+                        {value: 10, name: '预警区域'},
+                        {value: 5, name: '高危区域'}
+                    ]
+                }]
+            });
+
+            // ========== 4. TOP攻击类型排行 ==========
+            let attackRank = echarts.init(document.getElementById('attackRank'));
+            attackRank.setOption({
+                grid: {left: '10%', right: '3%', bottom: '3%', containLabel: true},
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                xAxis: [{type: 'value', axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                yAxis: [{type: 'category', data: ['SQL注入','暴力破解','XSS跨站','端口扫描','DDoS攻击','木马入侵'],
+                    axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                series: [{name: '攻击次数', type: 'bar', barWidth: '40%',
+                    itemStyle: {color: new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#00ccff'},{offset:1,color:'#00ffff'}])},
+                    data: [896, 752, 623, 589, 456, 321]
+                }]
+            });
+
+            // ========== 5. 核心-实时IP攻击地图(中国) ==========
+            let attackMap = echarts.init(document.getElementById('attackMap'));
+            attackMap.setOption({
+                tooltip: {trigger: 'item', formatter: '{name}: {value}次攻击'},
+                geo: {map: 'china', roam: false, aspectScale: 0.75,
+                    itemStyle: {areaColor: '#001a40', borderColor: '#0099cc', borderWidth: 1},
+                    emphasis: {itemStyle: {areaColor: '#003366'}}
+                },
+                series: [{name: '攻击次数', type: 'effectScatter', coordinateSystem: 'geo',
+                    symbolSize: function(val) {return val[2]/20;},
+                    showEffectOn: 'render', rippleEffect: {brushType: 'stroke'},
+                    itemStyle: {color: '#ff3333', shadowBlur: 10, shadowColor: '#ff3333'},
+                    data: [
+                        {name: '北京', value: [116.46, 39.92, 589]},
+                        {name: '上海', value: [121.48, 31.22, 756]},
+                        {name: '广州', value: [113.23, 23.16, 923]},
+                        {name: '深圳', value: [114.07, 22.62, 896]},
+                        {name: '杭州', value: [120.19, 30.26, 654]},
+                        {name: '成都', value: [104.06, 30.67, 521]},
+                        {name: '武汉', value: [114.31, 30.52, 489]}
+                    ]
+                }]
+            });
+
+            // ========== 6. 在线设备安全状态 ==========
+            let deviceStatus = echarts.init(document.getElementById('deviceStatus'));
+            deviceStatus.setOption({
+                grid: {left: '3%', right: '3%', bottom: '3%', containLabel: true},
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                xAxis: [{type: 'category', data: ['防火墙','交换机','服务器','路由器','数据库','终端PC'],
+                    axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff', rotate: 30}}],
+                yAxis: [{type: 'value', axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                series: [
+                    {name: '安全', type: 'bar', stack: 'total', itemStyle: {color: '#00ff99'}, data: [5,8,12,6,4,25]},
+                    {name: '预警', type: 'bar', stack: 'total', itemStyle: {color: '#ff9900'}, data: [1,2,1,1,0,3]},
+                    {name: '高危', type: 'bar', stack: 'total', itemStyle: {color: '#ff3333'}, data: [0,0,1,0,0,1]}
+                ]
+            });
+
+            // ========== 7. 今日防护数据总览 ==========
+            let defenseCount = echarts.init(document.getElementById('defenseCount'));
+            defenseCount.setOption({
+                tooltip: {trigger: 'item'},
+                legend: {orient: 'vertical', top: 'center', right: 0, textStyle: {color: '#00ffff'}},
+                series: [{name: '防护统计', type: 'pie', radius: ['30%', '60%'], center: ['40%', '50%'],
+                    color: ['#00ccff','#00ffff','#00ff99','#ff9900'],
+                    label: {color: '#fff', formatter: '{b}\n{c}'},
+                    data: [
+                        {value: 25896, name: '拦截攻击'},
+                        {value: 1256, name: '封禁IP'},
+                        {value: 896, name: '漏洞修复'},
+                        {value: 321, name: '告警处理'}
+                    ]
+                }]
+            });
+
+            // ========== 8. 核心端口防护状态 ==========
+            let portStatus = echarts.init(document.getElementById('portStatus'));
+            portStatus.setOption({
+                grid: {left: '3%', right: '3%', bottom: '3%', containLabel: true},
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                xAxis: [{type: 'category', data: ['80','443','3306','22','21','8080'],
+                    axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                yAxis: [{type: 'value', axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'},
+                    name: '防护成功率(%)', nameTextStyle: {color: '#00ffff'}}],
+                series: [{name: '防护成功率', type: 'line', smooth: true, symbol: 'circle', symbolSize: 6,
+                    lineStyle: {width: 3, color: '#00ff99'}, itemStyle: {color: '#00ff99'},
+                    data: [99.98, 99.99, 99.95, 99.90, 99.85, 99.92]}]
+            });
+
+            // ========== 9. 高危威胁IP排行 ==========
+            let blackIpRank = echarts.init(document.getElementById('blackIpRank'));
+            blackIpRank.setOption({
+                grid: {left: '10%', right: '3%', bottom: '3%', containLabel: true},
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                xAxis: [{type: 'value', axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                yAxis: [{type: 'category', data: ['192.168.1.100','10.0.0.50','203.0.113.89','172.16.0.23','114.114.114.114'],
+                    axisLine: {lineStyle: {color: '#006699'}}, axisLabel: {color: '#00ffff'}}],
+                series: [{name: '攻击次数', type: 'bar', barWidth: '40%',
+                    itemStyle: {color: new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#ff3333'},{offset:1,color:'#ff6666'}])},
+                    data: [589, 456, 321, 289, 156]
+                }]
+            });
+
+            // 自适应窗口大小变化
+            window.addEventListener('resize', () => {
+                riskGauge.resize();attackTrend.resize();safePie.resize();attackRank.resize();
+                attackMap.resize();deviceStatus.resize();defenseCount.resize();portStatus.resize();blackIpRank.resize();
+            });
+        }
+    </script>
+</body>
+</html>

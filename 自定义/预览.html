@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button class="btn">预览</button>
+    <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/js-base64@3.6.0/base64.min.js"></script> -->
+    <script type="text/javascript" src="base64.min.js"></script>
+
+    <script>
+        const btn = document.querySelector('.btn')
+        console.log(btn);
+        btn.addEventListener('click',function(){
+            console.log('aaaaaaaaa');
+            var previewUrl = 'http://localhost:89/upload/2025-07/21_13474042.docx'; //要预览文件的访问地址
+            window.open('http://127.0.0.1:8012/onlinePreview?url='+encodeURIComponent(Base64.encode(previewUrl)),"customWindow","width=1200,height=600,menubar=no,toolbar=no,resizable=yes");
+        })
+    </script>
+    
+</body>
+</html>

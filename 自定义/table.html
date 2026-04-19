@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body{
+        font-family: 微软雅黑,Verdana, Geneva, sans-serif;
+        color: #555555;
+    }
+    .table-bordered{
+        border: 1px solid #dddddd;
+    }
+    .table{
+        width: 100%;
+        max-width: 100%;
+        background-color: transparent;
+        border-collapse: collapse;
+    }
+    .table-bordered tr th{
+        /* border: 1px solid #dddddd; */
+        vertical-align: bottom;
+        padding: 8px;
+        line-height: 1.42857143;
+        text-align: left;
+        white-space: nowrap;
+        background-color: white;
+        border-bottom: 1px solid #dddddd;
+    }
+
+    .table-bordered tr{
+        border-bottom: 1px solid #dddddd;
+    }
+
+    .table-bordered tr td{
+        padding: 8px;
+        line-height: 1.42857143;
+        vertical-align: top;
+        font-size: 14px;
+        border-bottom: 1px solid #dddddd;
+    }
+
+    .rotate-with-animation {
+        transition: transform 0.5s ease; /* 添加0.5秒过渡效果 */
+    }
+    .rotate-with-animation-open {
+        transform: rotate(0deg);
+    }
+
+    .rotate-with-animation-close {
+        transform: rotate(-90deg);
+        border-right: 0px solid #fff;
+        border: 1px solid #dddddd
+    }
+
+</style>
+<body>
+    <table class="table-bordered table">
+        <thead>
+            <tr>
+                <th width="40"></th>
+                <th>结算单主键</th>
+                <th>项目编号</th>
+                <th>项目名称</th>
+                <th>所属公司名称</th>
+                <th>支付时间</th>
+                <th>费用概算</th>
+                <th>合同编号</th>
+                <th>合同名称</th>
+                <th>供应商名称</th>
+                <th>合同金额</th>
+                <th>NC物料编号</th>
+                <th>NC物料名称</th>
+                <th>国资费用名称</th>
+                <th>国资费用编号</th>
+                <th>当月支付</th>
+                <th>当年支付</th>
+                <th>累计支付</th>
+                <th>结算单号</th>
+            </tr>
+        </thead>
+        <thead>
+            <tr style="border-bottom: 1px solid #dddddd;">
+                <td>
+                   <div style="width: 20px;">
+                    <image style="width: 20px;height:20px;" data-open="0" class="rotate-with-animation rotate-with-animation-close" src="right.png" />
+                    </div> 
+                </td>
+                <td>
+                    <span>
+                        JYHJ2024-1-1
+                    </span>
+                </td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td width="40"></td>
+                <td>1001A1100000003LH2MY</td>
+                <td>102-0101-23-0001</td>
+                <td>雁泾港路-火炬路、新塍大道(桐乡大道-中山路)供水管道工程</td>
+                <td>嘉兴市自来水有限公司</td>
+                <td>2024-06-11 11:02:32</td>
+                <td></td>
+                <td>JYHJ2024-1-1</td>
+                <td>雁泾港路-火炬路、新塍大道供水管道工程设计采购施工总承包</td>
+                <td>上海市城市建设设计研究总院（集团）有限公司</td>
+                <td>53477473.00</td>
+                <td>NC物料编号</td>
+                <td>NC物料名称</td>
+                <td>国资费用名称</td>
+                <td>国资费用编号</td>
+                <td>当月支付</td>
+                <td>当年支付</td>
+                <td>5814483.00</td>
+                <td>D32024061100045091</td>
+            </tr>
+            <tr>
+                <td width="40"></td>
+                <td>1001A1100000003LH2MY</td>
+                <td>102-0101-23-0001</td>
+                <td>雁泾港路-火炬路、新塍大道(桐乡大道-中山路)供水管道工程</td>
+                <td>嘉兴市自来水有限公司</td>
+                <td>2024-06-11 11:02:32</td>
+                <td></td>
+                <td>JYHJ2024-1-1</td>
+                <td>雁泾港路-火炬路、新塍大道供水管道工程设计采购施工总承包</td>
+                <td>上海市城市建设设计研究总院（集团）有限公司</td>
+                <td>53477473.00</td>
+                <td>NC物料编号</td>
+                <td>NC物料名称</td>
+                <td>国资费用名称</td>
+                <td>国资费用编号</td>
+                <td>当月支付</td>
+                <td>当年支付</td>
+                <td>5814483.00</td>
+                <td>D32024061100045091</td>
+            </tr>
+        </tbody>
+        <thead>
+            <tr>
+                <td>
+                   <div style="width: 20px;">
+                    <image style="width: 20px;height:20px;" data-open="0" class="rotate-with-animation" src="right.png" />
+                    </div> 
+                </td>
+                <td>
+                    <span>
+                        JYHJ2024-1-1
+                    </span>
+                </td>
+            </tr>
+        </thead>
+    </table>
+
+    <script>
+        const img = document.querySelectorAll('img')
+        img.forEach(element => {
+            element.addEventListener('load',function(){
+                element.classList.add('rotate-with-animation-close')
+            })
+            element.addEventListener('click',function(e){
+                if(element.dataset.open === '0'){
+                    element.classList.remove('rotate-with-animation-close')
+                    element.classList.add('rotate-with-animation-open')
+                    setTimeout(function(){
+                        element.dataset.open = '1'
+                    },200)
+                }
+                if(element.dataset.open === '1'){
+                    element.classList.remove('rotate-with-animation-open')
+                    element.classList.add('rotate-with-animation-close')
+                    element.dataset.open = '0'
+                }
+            })
+        });
+    </script>
+</body>
+</html>

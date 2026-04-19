@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    /* 遮罩层：全屏半透明黑色 */
+.bottom-sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none; /* 初始不可点击 */
+  transition: opacity 0.3s;
+}
+
+/* 弹出框：默认隐藏在屏幕外 */
+.bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -100%; /* 初始在屏幕底部外 */
+  background: #fff;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  transition: bottom 0.3s ease;
+}
+
+/* 把手样式（小横线，提示可拖动） */
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  background: #ddd;
+  margin: 10px auto;
+  border-radius: 2px;
+}
+
+/* 内容区域 */
+.sheet-content {
+  padding: 20px;
+}
+
+/* 显示弹出框时的样式 */
+.bottom-sheet.show {
+  bottom: 0; /* 滑入屏幕 */
+}
+.bottom-sheet-mask.show {
+  opacity: 1;
+  pointer-events: auto; /* 允许点击遮罩关闭 */
+}
+
+</style>
+<body>
+
+<input type="button" class="trigger-btn" value="打开底部弹出框">
+    <!-- 遮罩层 -->
+<div class="bottom-sheet-mask"></div>
+
+<!-- 弹出框容器 -->
+<div class="bottom-sheet">
+  <!-- 顶部把手（可选，提示可拖动） -->
+  <div class="sheet-handle"></div>
+  <!-- 内容区域 -->
+  <div class="sheet-content">
+    <h3>操作选项</h3>
+    <button>分享</button>
+    <button>删除</button>
+  </div>
+  <!-- 底部关闭按钮（可选） -->
+  <div class="sheet-close">取消</div>
+</div>
+
+<script>
+    // 获取元素
+const mask = document.querySelector('.bottom-sheet-mask');
+const sheet = document.querySelector('.bottom-sheet');
+const triggerBtn = document.querySelector('.trigger-btn'); // 触发按钮
+
+// 显示弹出框
+function showSheet() {
+  sheet.classList.add('show');
+  mask.classList.add('show');
+}
+
+// 隐藏弹出框
+function hideSheet() {
+  sheet.classList.remove('show');
+  mask.classList.remove('show');
+}
+
+// 触发显示
+triggerBtn.addEventListener('click', showSheet);
+
+// 点击遮罩关闭
+mask.addEventListener('click', hideSheet);
+
+</script>
+</body>
+</html>

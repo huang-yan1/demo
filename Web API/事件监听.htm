@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    div{
+        height: 100px;
+        width: 100px;
+        background-color: pink;
+    }
+</style>
+<body>
+
+    <!-- <button>点击</button> -->
+
+    <!-- <div></div> -->
+
+    <!-- <input type="text"> -->
+
+    <button>点击</button>
+
+    <a href="http://www.baidu.com">百度一下</a>
+
+    <script>
+        
+        // const btn = document.querySelector('button')
+        //第一种方式，会出现事件覆盖
+        // btn.onclick = function(){
+        //     alert(11)
+        // }
+
+        // btn.onclick = function(){
+        //     alert(22)
+        // }
+
+        //解绑事件
+        // btn.onclick = null
+        
+        //第二种方式，不会出现事件覆盖
+        // btn.addEventListener('click',function(){
+        //     alert(11)
+        // })
+
+        // btn.addEventListener('click',function(){
+        //     alert(22)
+        // })
+
+
+        //事件类型 click / mouseenter mouseleave / focus blur / keydown keyup / input
+        // const div = document.querySelector('div')
+        //鼠标经过
+        // div.addEventListener('mouseenter',function(){
+        //     console.log('轻轻的我来了');
+        // })
+
+        // div.addEventListener('mouseleave',function(){
+        //     console.log('轻轻的我走了');
+        // })
+        
+        //input获取焦点事件
+        // const input = document.querySelector('input')
+        // input.addEventListener('focus',function(){
+        //     console.log('有焦点触发');
+        // })
+        
+        //input失去焦点事件
+        // input.addEventListener('blur',function(){
+        //     console.log('失去焦点触发');
+        // })
+
+        const input = document.querySelector('input')
+         //键盘按下事件
+        // input.addEventListener('keydown',function(){
+        //     console.log('键盘按下了');
+        // })
+
+        //键盘弹起事件
+        // input.addEventListener('keyup',function(){
+        //     console.log('键盘弹起了');
+        // })
+
+        //用户输入文本事件 input
+        // input.addEventListener('input',function(){
+        //     console.log(input.value);
+        // })
+
+        //事件对象
+        const btn = document.querySelector('button')
+        btn.addEventListener('click',function(e){
+            console.log(e);
+        })
+
+        function fn(){
+            alert('点击了')
+        }
+
+        btn.addEventListener('click',fn)
+        //解绑事件(只能具名函数)
+        btn.removeEventListener('click',fn)
+
+        //事件委托  （利用冒泡）
+
+
+        //阻止默认行为
+        const a = document.querySelector('a')
+        a.addEventListener('click',function(e){
+            e.preventDefault()
+        })
+
+
+    </script>
+</body>
+</html>

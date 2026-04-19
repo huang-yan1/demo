@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        const arr = ['red','blue','pink']
+
+        const newArr = arr.map(function(ele,index){
+            console.log(ele)
+            console.log(index)
+            return ele + '颜色'
+        })
+        console.log(newArr);
+
+        //2. 数组的join方法  把数组转化为字符串
+        console.log(newArr.join()); //小括号为空则 ， 分割   red颜色,blue颜色,pink颜色
+        console.log(newArr.join('')); //小括号为''则  无分割   red颜色blue颜色pink颜色
+    </script>
+</body>
+</html>

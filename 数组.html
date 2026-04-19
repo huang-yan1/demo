@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        //字面量声明数组
+        let arr = [1,'pink',3,4,5]
+        console.log(arr)
+
+        let arr1 = new Array(1,2,3,4,5)
+        console.log(arr1)
+
+        //数组的增删改查
+
+        console.log(arr[1])
+        arr[1] = 123
+        console.log(arr[1])
+
+        let arr2 = ['pink','black','222',"333"]
+
+        //增
+        let len = arr2.push("yellow")
+        console.log("push_len:    ",len)
+        console.log("push:    ",arr2)
+        arr2.unshift("1234")
+        console.log("unshift:     ",arr2)
+
+        //删
+        arr2.pop()
+        console.log("pop:     ",arr2)
+        arr2.shift()
+        console.log("shift:        ",arr2)
+        arr2.splice(1,2)
+        console.log("splice:       ",arr2)
+
+    </script>
+</body>
+</html>
